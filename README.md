@@ -34,12 +34,22 @@ Then run `notebooks/01_data_preparation.ipynb` and `notebooks/03_models.ipynb` i
 The training budget can be set without editing code: `BRAKEGUARD_EPOCHS`, `BRAKEGUARD_PATIENCE`, `BRAKEGUARD_MAX_TRAIN`, `BRAKEGUARD_SEEDS`, `BRAKEGUARD_EXPERIMENTS`, `BRAKEGUARD_MODELS`. The results below used `BRAKEGUARD_EPOCHS=10 BRAKEGUARD_PATIENCE=3`, seed 42, on a 4-core CPU (34 runs, 4 h 6 min in total).
 
 ### Demo
-**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (26 MB: the trained model, the test drive, attack-free raw traffic and the training calibration). Put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. The app has three tabs:
+**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (26 MB: the trained model, the test drive, attack-free raw traffic and the training calibration). Put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. The app has four tabs:
 
 - **Mystery attack:** the app secretly injects a random attack (or none) on a random bus at a random time. BrakeGuard sees only the traffic and reports whether there is an attack, its type, when it happened and which messages it points at; then you reveal the answer. In 40 test rounds it was right 32 times; the other 8 were Spoofing attacks it detected but named Replay. It missed nothing and raised no false alarms.
 
 - **Inject an attack:** choose a bus, an attack type (DoS, Fuzzing, Spoofing, Replay, UDS Spoofing), its start, duration and intensity. The attack frames, shaped like the real AutoHack attacks, are inserted into real attack-free traffic, processed with Notebook 01's feature code and calibration, and classified. The app shows whether the alarm goes off, which attack the model names, and whether attention points at the injected frames.
 - **Replay the test drive:** the real recorded attacks of the unseen test drive.
+- **Upload a CAN log:** upload a CSV in the AutoHack layout, `Interface,Timestamp,Arbitration_ID,DLC,Data[,Label]` (hex IDs; payload as hex bytes such as `40 B2 81 14 12 20 00 14`). Without an `Interface` column, the bus is picked from a menu. BrakeGuard scans every bus, lists the attack episodes it finds (time span, type) and shows the most suspicious window. If the file has a `Label` column, it also scores itself against it. Results per window can be downloaded as CSV. Only B-CAN, C-CAN and P-CAN are supported, and the first 2 s of each bus are used to warm up the timing features.
+
+Sample logs cut from the unseen test drive are in `demo/samples/`:
+
+| File | Contents | BrakeGuard's report |
+|---|---|---|
+| `C-CAN_DoS_290-308s.csv` | DoS, labelled | DoS 296.4–301.4 s; 100 % of attack windows caught, 0 false alarms |
+| `P-CAN_Replay_266-286s.csv` | Replay, labelled | Replay 270.4–281.3 s; 99 % caught, 10 false alarms of 385 |
+| `B-CAN_Fuzzing_and_DoS_85-135s.csv` | Replay, Fuzzing ×2, DoS, labelled | all four episodes found and named; 100 % caught, 0 false alarms |
+| `C-CAN_and_P-CAN_205-235s_no_labels.csv` | no labels (truth: C-CAN Spoofing 211.7–231.7 s, P-CAN UDS 205.0–207.6 s) | Spoofing on C-CAN 211.9–231.6 s, UDS_Spoofing on P-CAN 207.0–207.6 s |
 
 What to expect from the injector, measured with every attack on every bus: DoS, Fuzzing and UDS are caught (UDS 62–100 % of windows) and named correctly, with attention on the injected frames; Replay is caught and named, but attention cannot single out replayed frames, since they are copies of real ones; Spoofing is detected (38–100 % of windows) but mostly named Replay, the model's known weakness on the new drive. Clean traffic gives no false alarms on any bus.
 
