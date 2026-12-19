@@ -16,6 +16,7 @@ Architecture: 1D convolutions → bidirectional LSTM → additive attention, plu
 | `notebooks/03_models.ipynb` | Trains BrakeGuard and 5 deep comparison models on the same windows and experiments, evaluates localization, and contains the **Gradio demo** (section 9) |
 | `notebooks/04_demo.ipynb` | Standalone live demo of the trained model (no training needed) |
 | `notebooks/03_models_executed.ipynb` | The training run behind the results below, with its outputs |
+| `demo/brakeguard_demo_bundle.npz` | Trained model and test drive in one file, for the demo |
 | `results/` | All metrics: `all_results_summary.csv` (every model and experiment), `dl_results.csv` (deep models in full), `baseline_results.csv`, `localization_summary.csv` |
 | `checkpoints/` | Trained weights for every run (about 0.4 MB each) |
 | `figures/` | Figures for the report and slides |
@@ -33,7 +34,7 @@ Then run `notebooks/01_data_preparation.ipynb` and `notebooks/03_models.ipynb` i
 The training budget can be set without editing code: `BRAKEGUARD_EPOCHS`, `BRAKEGUARD_PATIENCE`, `BRAKEGUARD_MAX_TRAIN`, `BRAKEGUARD_SEEDS`, `BRAKEGUARD_EXPERIMENTS`, `BRAKEGUARD_MODELS`. The results below used `BRAKEGUARD_EPOCHS=10 BRAKEGUARD_PATIENCE=3`, seed 42, on a 4-core CPU (34 runs, 4 h 6 min in total).
 
 ### Demo
-**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs the processed arrays that Notebook 01 saves to `MyDrive/BrakeGuard/processed/`, and the trained model `checkpoints/E2_cross_session_brakeguard_s42.pt` (put it in `MyDrive/BrakeGuard/checkpoints/`, or upload it when the notebook asks). It prints a public `gradio.live` link.
+**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (24 MB, the trained model plus the test drive): put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. `scripts/make_demo_bundle.py` rebuilds the bundle from Notebook 01's output and a checkpoint.
 
 Notebook 03, section 9, has the same app at the end of a training run. It starts a Gradio app on the trained E2 checkpoint. It replays the **unseen test drive** for one bus and shows the attack-probability timeline against the truth, plus the attention over the most suspicious window. Start times with attacks in the test drive:
 
