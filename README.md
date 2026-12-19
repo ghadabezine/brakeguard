@@ -20,6 +20,7 @@ Architecture: 1D convolutions → bidirectional LSTM → additive attention, plu
 | `results/` | All metrics: `all_results_summary.csv` (every model and experiment), `dl_results.csv` (deep models in full), `baseline_results.csv`, `localization_summary.csv` |
 | `checkpoints/` | Trained weights for every run (about 0.4 MB each) |
 | `figures/` | Figures for the report and slides |
+| `report/` | Final report: `main.tex` (LaTeX, compiles with pdfLaTeX on Overleaf) and `main.pdf` |
 
 ## How to run
 
