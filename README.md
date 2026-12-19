@@ -34,7 +34,14 @@ Then run `notebooks/01_data_preparation.ipynb` and `notebooks/03_models.ipynb` i
 The training budget can be set without editing code: `BRAKEGUARD_EPOCHS`, `BRAKEGUARD_PATIENCE`, `BRAKEGUARD_MAX_TRAIN`, `BRAKEGUARD_SEEDS`, `BRAKEGUARD_EXPERIMENTS`, `BRAKEGUARD_MODELS`. The results below used `BRAKEGUARD_EPOCHS=10 BRAKEGUARD_PATIENCE=3`, seed 42, on a 4-core CPU (34 runs, 4 h 6 min in total).
 
 ### Demo
-**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (24 MB, the trained model plus the test drive): put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. `scripts/make_demo_bundle.py` rebuilds the bundle from Notebook 01's output and a checkpoint.
+**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (26 MB: the trained model, the test drive, attack-free raw traffic and the training calibration). Put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. The app has two tabs:
+
+- **Inject an attack:** choose a bus, an attack type (DoS, Fuzzing, Spoofing, Replay, UDS Spoofing), its start, duration and intensity. The attack frames, shaped like the real AutoHack attacks, are inserted into real attack-free traffic, processed with Notebook 01's feature code and calibration, and classified. The app shows whether the alarm goes off, which attack the model names, and whether attention points at the injected frames.
+- **Replay the test drive:** the real recorded attacks of the unseen test drive.
+
+What to expect from the injector, measured with every attack on every bus: DoS, Fuzzing and UDS are caught (UDS 62–100 % of windows) and named correctly, with attention on the injected frames; Replay is caught and named, but attention cannot single out replayed frames, since they are copies of real ones; Spoofing is detected (38–100 % of windows) but mostly named Replay, the model's known weakness on the new drive. Clean traffic gives no false alarms on any bus.
+
+`scripts/make_demo_bundle.py` rebuilds the bundle from Notebook 01's output and a checkpoint.
 
 Notebook 03, section 9, has the same app at the end of a training run. It starts a Gradio app on the trained E2 checkpoint. It replays the **unseen test drive** for one bus and shows the attack-probability timeline against the truth, plus the attention over the most suspicious window. Start times with attacks in the test drive:
 
