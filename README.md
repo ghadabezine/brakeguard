@@ -34,7 +34,9 @@ Then run `notebooks/01_data_preparation.ipynb` and `notebooks/03_models.ipynb` i
 The training budget can be set without editing code: `BRAKEGUARD_EPOCHS`, `BRAKEGUARD_PATIENCE`, `BRAKEGUARD_MAX_TRAIN`, `BRAKEGUARD_SEEDS`, `BRAKEGUARD_EXPERIMENTS`, `BRAKEGUARD_MODELS`. The results below used `BRAKEGUARD_EPOCHS=10 BRAKEGUARD_PATIENCE=3`, seed 42, on a 4-core CPU (34 runs, 4 h 6 min in total).
 
 ### Demo
-**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (26 MB: the trained model, the test drive, attack-free raw traffic and the training calibration). Put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. The app has two tabs:
+**Quickest way to try it:** open `notebooks/04_demo.ipynb` in Colab (CPU is enough) and run all cells. It needs one file, `demo/brakeguard_demo_bundle.npz` (26 MB: the trained model, the test drive, attack-free raw traffic and the training calibration). Put it in `MyDrive/BrakeGuard/`, or upload it when the notebook asks. It prints a public `gradio.live` link. The app has three tabs:
+
+- **Mystery attack:** the app secretly injects a random attack (or none) on a random bus at a random time. BrakeGuard sees only the traffic and reports whether there is an attack, its type, when it happened and which messages it points at; then you reveal the answer. In 40 test rounds it was right 32 times; the other 8 were Spoofing attacks it detected but named Replay. It missed nothing and raised no false alarms.
 
 - **Inject an attack:** choose a bus, an attack type (DoS, Fuzzing, Spoofing, Replay, UDS Spoofing), its start, duration and intensity. The attack frames, shaped like the real AutoHack attacks, are inserted into real attack-free traffic, processed with Notebook 01's feature code and calibration, and classified. The app shows whether the alarm goes off, which attack the model names, and whether attention points at the injected frames.
 - **Replay the test drive:** the real recorded attacks of the unseen test drive.
