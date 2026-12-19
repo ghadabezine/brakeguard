@@ -1,93 +1,169 @@
-\documentclass[10pt,a4paper]{article}
+%===============================================================================
+%                     Deep Learning Final Project Report Template
+%===============================================================================
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[a4paper,margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
-\usepackage{microtype}
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{multirow}
+\documentclass[12pt]{article}
+
+\input{preamble}
+
+% --- Packages used by this report (in addition to the template preamble) ---
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage[table]{xcolor}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage{enumitem}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,calc}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
-
-\captionsetup{font=small,labelfont=bf}
-\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
-\setlength{\parskip}{3pt}
 \newcommand{\best}[1]{\textbf{#1}}
-\renewcommand{\topfraction}{0.9}
-\renewcommand{\bottomfraction}{0.8}
-\renewcommand{\textfraction}{0.08}
-\renewcommand{\floatpagefraction}{0.85}
-\setcounter{topnumber}{3}
-\setcounter{totalnumber}{5}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\headheight}{15pt}
 
-\title{\textbf{BrakeGuard: Deep-Learning Intrusion Detection and\\ Attack Localization for Automotive CAN Networks}}
-\author{Ghada Bezine \qquad Seifallah Chourou \qquad Saloua Chouihi \qquad Dhia Frad\\[6pt]
-\small CS495 Deep Learning, Final Project (Deliverable 3), Theme: Cybersecurity \& Digital Defense\\
-\small MedTech, Mediterranean Institute of Technology, South Mediterranean University\\
-\small Instructors: Prof.\ Hichem Kallel and Mr.\ Mohamed Iheb Hergli}
-\date{December 2026}
+ \begin{document}
 
-\begin{document}
-\maketitle
+%===============================================================================
+%                                FRONT PAGE
+%===============================================================================
+\begin{titlepage}
+    \centering
 
-\begin{abstract}
-\noindent
-The Controller Area Network (CAN) that connects the electronic control units of a car has no authentication, so any compromised node can inject messages that the brakes, steering or engine will obey. We present \textbf{BrakeGuard}, a hybrid convolutional--recurrent network with additive attention that reads windows of 64 consecutive CAN frames and does two things at once: it classifies the window as Normal, DoS, Fuzzing, Spoofing, Replay or UDS Spoofing, and it scores every frame, pointing at the messages that carry the attack. BrakeGuard has 120\,K parameters, is trained from scratch in PyTorch, and runs in about 1\,ms per window on a CPU. We train it with a joint loss that combines window classification with a per-frame localization term, and compare it with two classical baselines and five deep models on two public datasets, AutoHack~2025 and GEM-CAN, in six experiments that test increasingly hard forms of generalization. On held-out time blocks of the training drive, BrakeGuard reaches a macro-F1 of \textbf{0.971}, ahead of the Random Forest (0.927) and of the same network without attention (0.951). On a completely new drive it detects every DoS and Fuzzing window and 98\,\% of Replay windows, and its attention ranks the true attack frames with a per-window AUROC of \textbf{0.920}, against 0.697 for the same network trained without the frame loss. On that new drive, however, the Random Forest keeps the best macro-F1 (0.962 against 0.852), because BrakeGuard recalls only 34\,\% of Spoofing windows. On a CAN bus never seen in training, the best deep model beats the Random Forest on all three buses, although no single deep model wins on every bus. A Gradio application demonstrates the trained model live on real traffic, injected attacks and uploaded CAN logs.
-\end{abstract}
+    % MedTech logo
+    \includegraphics[width=8cm]{images/medtech.png}\\[0.3 cm]
+    {\Large South Mediterranean University}\\[1.5cm]
 
-%======================================================================
+    % Report type and course
+    {\Large \textbf{Final Project Report}}\\[0.3cm]
+    {\large \CourseCode{} — \CourseName{}}\\[1.5cm]
+
+    \rule{\linewidth}{0.7pt}\\[0.7cm]
+    {\LARGE \textbf{BrakeGuard: Deep-Learning Intrusion Detection and Attack Localization for Automotive CAN Networks}}\\[0.7cm]
+    \rule{\linewidth}{0.7pt}\\[1.8cm]
+
+    {\large By}\\[0.7cm]
+    {\large
+        Ghada Bezine\\
+        Seifallah Chourou\\
+        Saloua Chouihi\\
+        Dhia Frad\\[1.8cm]
+    }
+
+    % Date
+    {\large \textit{Defended on December 2026, Evaluated By:}}\\[0.1cm]
+
+    % Committee-style table
+    \vfill
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll}
+        \hline
+        Hichem Kallel          & Professor and Dean          & \textit{Lecturer} \\
+        Mohamed Iheb Hergli    & Teaching Assistant & \textit{Lab Instructor} \\
+        \hline
+    \end{tabular*}
+
+\end{titlepage}
+
+%===============================================================================
+%                     Declaration & Contribution Statement
+%===============================================================================
+\clearpage
+\thispagestyle{plain}
+\begin{center}
+    {\Large \textbf{Declaration \& Contribution Statement}}\\[1.2cm]
+\end{center}
+
+\noindent The undersigned students hereby declare that the present report, submitted as part
+of the \CourseCode{} - \CourseName{} Final Project, represents their original
+work. Any external sources, tools, codebases, datasets, or prior research used
+have been duly acknowledged and referenced. \\
+
+\noindent  Each student also confirms that they have contributed actively and meaningfully
+to the completion of this project. The contribution distribution and description
+of individual tasks are detailed below.\\[1.2cm]
+
+% --- Contribution table ---
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} p{4cm} p{2.5cm} p{7.3cm}}
+\toprule
+\textbf{Student} & \textbf{Percentage} & \textbf{Tasks \& Contributions}\\
+\midrule
+
+Ghada Bezine & \_\_\% & \textit{Write Contribution here.}\\[0.7cm]
+
+Seifallah Chourou & \_\_\% & \textit{Write Contribution here.}\\[0.7cm]
+
+Saloua Chouihi & \_\_\% & \textit{Write Contribution here.}\\[0.7cm]
+
+Dhia Frad & \_\_\% & \textit{Write Contribution here.}\\[0.7cm]
+
+\bottomrule
+\end{tabular*}
+
+\vfill
+\noindent \textbf{Signatures:}\\[0.5cm]
+
+\noindent Ghada Bezine: \rule{8cm}{0.4pt}\\[0.6cm]
+\noindent Seifallah Chourou: \rule{8cm}{0.4pt}\\[0.6cm]
+\noindent Saloua Chouihi: \rule{8cm}{0.4pt}\\[0.6cm]
+\noindent Dhia Frad: \rule{8cm}{0.4pt}\\
+
+\clearpage
+
+
+\tableofcontents
+\newpage
+
+%===============================================================================
+%                               INTRODUCTION
+%===============================================================================
 \section{Introduction}
-%======================================================================
 
-A modern car contains 70 to 100 electronic control units (ECUs) that exchange several thousand messages per second over CAN buses. CAN was designed in the 1980s for a closed network: frames carry no sender address and no authentication, and arbitration simply lets the frame with the lowest identifier win. An attacker who reaches the bus, through the OBD-II port, a telematics unit or a compromised infotainment system, can therefore flood it, impersonate an ECU or replay recorded commands. Such attacks have been demonstrated on unmodified vehicles, including remote control of steering and brakes~\cite{miller2015}. Because the protocol cannot be changed in deployed cars, an intrusion detection system (IDS) that watches the bus is the most practical defense.
+A modern car contains up to a hundred electronic control units (ECUs) that exchange thousands of messages per second over Controller Area Network (CAN) buses. CAN was designed in the 1980s for a closed network: frames carry no sender address and no authentication, and arbitration simply lets the frame with the lowest identifier win. An attacker who reaches the bus, through the OBD-II port, a telematics unit or a compromised infotainment system, can therefore flood it, impersonate an ECU or replay recorded commands, and the brakes, steering or engine will obey. Such attacks have been demonstrated on unmodified vehicles, including remote control of steering and brakes~\cite{miller2015}. Because the protocol cannot be changed in deployed cars, an intrusion detection system (IDS) that watches the bus is the most practical defense. Our project belongs to the \emph{Cybersecurity \& Digital Defense} theme.
 
-Most CAN IDSs answer one question: \emph{is this traffic malicious?} For a security analyst, or for a gateway that must block an attack, a second question matters as much: \emph{which messages are the attack?} BrakeGuard answers both. It classifies a window of 64 frames into one of six classes and assigns every frame an attack score, so that the alarm comes with evidence.
+Most CAN IDSs answer one question: \emph{is this traffic malicious?} For a security analyst, or for a gateway that must block an attack, a second question matters as much: \emph{which messages are the attack?} We propose \textbf{BrakeGuard}, a hybrid convolutional--recurrent network with additive attention, trained from scratch, that reads windows of 64 consecutive CAN frames and answers both: it classifies the window as Normal, DoS, Fuzzing, Spoofing, Replay or UDS Spoofing, and it gives every frame an attack score, so that each alarm comes with evidence. A per-frame loss teaches the network where the attack frames are, which turns its attention weights into a reliable localizer.
 
-\paragraph{Contributions.}
+Our contributions are:
 \begin{itemize}
-  \item \textbf{A hybrid architecture for detection and localization.} BrakeGuard combines 1D convolutions (local patterns between neighboring frames), a bidirectional LSTM (timing context over the whole window) and additive attention (a weight per frame), with a per-frame output head (Section~\ref{sec:model}).
-  \item \textbf{Supervised localization.} We train the frame head on per-frame labels with a joint loss. This raises the localization AUROC of the attention weights on an unseen drive from 0.697 to 0.920, without hurting classification (Section~\ref{sec:loc}).
-  \item \textbf{A strict evaluation protocol.} Time-block splits, calibration fitted on training data only, an independent test drive, a leave-one-bus-out experiment and a cross-vehicle experiment, with two classical baselines and five deep comparison models trained on identical windows (Sections~\ref{sec:data} and~\ref{sec:training}).
-  \item \textbf{A working demonstrator.} A Gradio application runs the trained model on real test traffic, on attacks injected on demand, and on CAN logs uploaded as CSV (Section~\ref{sec:demo}).
+  \item a hybrid architecture (1D convolutions, bidirectional LSTM, additive attention and a per-frame head, 120\,K parameters) for joint detection, classification and localization;
+  \item supervised localization: a joint window and frame loss that raises the localization AUROC of the attention on an unseen drive from 0.697 to 0.920;
+  \item a strict evaluation on two public datasets, with time-block splits, an independent test drive, an unseen bus and an unseen vehicle, against two classical baselines and five deep models trained on identical data;
+  \item a Gradio application that runs the trained model on real traffic, on attacks injected on demand and on uploaded CAN logs.
 \end{itemize}
 
-%======================================================================
-\section{Related Work}
-%======================================================================
+Section~\ref{sec:background} introduces CAN, the attacks, related work, the datasets and the metrics. Section~\ref{sec:method} describes the pipeline, the models and the training. Section~\ref{sec:results} reports and discusses the results, including the demonstrator, and Section~\ref{sec:conclusion} concludes.
 
-Early CAN IDSs exploited the strict periodicity of most CAN identifiers: an injected frame shortens the interval between two frames of the same ID. Such timing rules detect floods and naive injection well, but they need a hand-tuned threshold per ID and do not identify the attack type. Deep learning removed much of this manual work. Kang and Kang~\cite{kang2016} trained a deep belief network on payload bits; Taylor et al.~\cite{taylor2016} used LSTMs to predict the next payload of each ID and flagged large prediction errors; Seo et al.~\cite{seo2018} proposed GIDS, a GAN-based detector designed to also catch attacks unseen in training; and Song et al.~\cite{song2020} reached near-perfect accuracy on the Car-Hacking dataset with a deep CNN over 29 consecutive CAN IDs. These works report very high scores, but mostly with random splits of a single recording, where frames of the same attack episode end up in both training and test sets; we evaluate instead on an independent drive, an unseen bus and another vehicle.
 
-Attention mechanisms~\cite{bahdanau2015,vaswani2017} produce a weight for every input position and are often read as an explanation. Jain and Wallace~\cite{jain2019} showed that unsupervised attention weights need not match the features that actually drive the prediction. Our ablation confirms this for CAN traffic: without frame-level supervision, BrakeGuard's attention locates attack frames poorly (AUROC 0.697); with it, the attention becomes a reliable localizer (0.920).
 
-%======================================================================
-\section{Problem Definition}
-%======================================================================
+%===============================================================================
+%                                 BACKGROUND
+%===============================================================================
+\section{Background}\label{sec:background}
 
-A CAN log is a sequence of frames $f_i = (t_i, \mathrm{id}_i, \mathrm{dlc}_i, b_{i,0..7})$ recorded on one bus, each with a ground-truth class $c_i \in \{0,\dots,K-1\}$, where 0 is Normal. We cut each log into windows $W = (f_1,\dots,f_T)$ of $T = 64$ consecutive frames, which covers about 25\,ms of traffic on the busy C-CAN and P-CAN buses (about 2,800 frames/s) and 0.2 to 0.5\,s on the slower B-CAN. The window label is Normal if no frame is an attack frame, and otherwise the most frequent attack class among its frames. BrakeGuard learns a function
-\begin{equation}
-  W \;\longmapsto\; \bigl(\hat{\mathbf{p}} \in \Delta^{K-1},\; \boldsymbol{\alpha} \in \Delta^{T-1},\; \hat{\mathbf{s}} \in [0,1]^T\bigr),
-\end{equation}
-where $\hat{\mathbf{p}}$ is the class distribution of the window, $\boldsymbol{\alpha}$ the attention weights over its frames and $\hat{s}_t$ the probability that frame $t$ is an attack frame. Detection and classification are evaluated per window; localization compares $\boldsymbol{\alpha}$ and $\hat{\mathbf{s}}$ with the true per-frame labels.
+\subsection{Key Concepts \& Definitions}
 
-\paragraph{Metrics.} Attack windows are rare and the classes are very unbalanced, so accuracy is meaningless (a model that always answers Normal scores 81\,\%). Our main metric is the \textbf{macro-F1} over the classes present, which weights each class equally. We also report the attack \textbf{AUROC} (attack vs.\ normal, from $1-\hat p_{\text{Normal}}$), the \textbf{detection rate} (share of attack windows flagged as any attack) and the \textbf{false-positive rate} (share of normal windows flagged). For localization we use the per-window \textbf{AUROC} of the frame scores against the frame labels, averaged over attack windows that contain both attack and normal frames, and \textbf{hit@1}, the share of those windows in which the highest-scoring frame is an attack frame.
+\paragraph{CAN frames.} A CAN frame carries an identifier (ID) of 11 bits, a data length code (DLC) and up to 8 payload bytes. The ID names the content (for instance wheel speed) and sets its priority. Most IDs are sent periodically by one ECU, every 10 to 1000\,ms, which makes normal traffic highly regular: an attack usually breaks this regularity, in timing, in the set of IDs, or in the payloads.
 
-%======================================================================
-\section{Datasets and Preprocessing}\label{sec:data}
-%======================================================================
+\paragraph{Attack types.} Table~\ref{tab:attacks} summarizes the five attacks of our main dataset, as we measured them in the data.
 
-\subsection{Datasets}
-We use two public datasets, both downloaded from Zenodo and verified against fixed MD5 checksums (Table~\ref{tab:datasets}). \textbf{AutoHack 2025}~\cite{autohack} is our main dataset: two separate drives of a 2023 Hyundai on public roads, recorded on three buses (chassis C-CAN, powertrain P-CAN and body B-CAN), with five attack types. The training drive has 6.9\,M frames and the test drive 2.7\,M. \textbf{GEM-CAN}~\cite{gemcan} comes from a different vehicle, a GEM e6 autonomous electric vehicle, with DoS, brake tampering and steering tampering attacks; we use it to test whether a model transfers to another car.
+\begin{table}[htbp]
+\centering\small
+\caption{Attack types in AutoHack 2025, with the signature they leave on the bus.}
+\label{tab:attacks}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Attack & What the attacker sends \\
+\midrule
+DoS & a flood of the highest-priority ID 0x000, about 1,700 frames/s, which starves legitimate ECUs \\
+Fuzzing & random IDs and random payloads, about 600 frames/s, to trigger unexpected behavior \\
+Spoofing & frames of a legitimate ID with forged payloads, in short bursts between the genuine frames \\
+Replay & previously recorded legitimate traffic, sent again later \\
+UDS Spoofing & diagnostic requests (UDS ``read data by identifier'') to a real ECU, a few frames per second \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Sequence models.} A window of frames is a short multivariate time series. We use three standard building blocks~\cite{goodfellow2016deep}. A \emph{1D convolution} slides a learned filter over neighboring frames and detects local patterns, such as two frames of the same ID in a row. A \emph{long short-term memory} (LSTM) network~\cite{hochreiter1997} reads the sequence step by step and keeps a gated memory; a bidirectional LSTM (BiLSTM) runs one LSTM forward and one backward, so that the state of each frame depends on the whole window. \emph{Attention}~\cite{bahdanau2015,vaswani2017} computes a weight $\alpha_t \geq 0$ for every frame, with $\sum_t \alpha_t = 1$, and summarizes the sequence as the weighted sum of its states; the weights tell which frames the model relies on. A \emph{Transformer} encoder~\cite{vaswani2017} replaces recurrence with self-attention between all pairs of frames.
+
+\subsection{Related Work and Inspirations}
+
+Early CAN IDSs exploited the periodicity of CAN IDs: an injected frame shortens the interval between two frames of the same ID. Such rules detect floods and naive injection, but need a hand-tuned threshold per ID and do not name the attack. Deep learning removed much of this manual work. Kang and Kang~\cite{kang2016} trained a deep belief network on payload bits; Taylor et al.~\cite{taylor2016} used LSTMs to predict the next payload of each ID and flagged large prediction errors; Seo et al.~\cite{seo2018} proposed GIDS, a GAN-based detector designed to also catch attacks unseen in training; Song et al.~\cite{song2020} reached near-perfect accuracy with a deep CNN over 29 consecutive CAN IDs. Two lessons shaped our design. First, these works report very high scores, but mostly with random splits of a single recording, where frames of the same attack episode fall in both training and test sets; we evaluate instead on an independent drive, an unseen bus and another vehicle. Second, attention weights are often read as explanations, yet Jain and Wallace~\cite{jain2019} showed that unsupervised attention need not match what drives the prediction. The gap we address is therefore twofold: a detector that \emph{localizes} the attack frames, with supervision that makes this localization reliable, evaluated under realistic generalization conditions.
+
+\subsection{Dataset Description}
+
+\paragraph{Origin and size.} We use two public datasets from Zenodo, verified against fixed MD5 checksums (Table~\ref{tab:datasets}). \textbf{AutoHack 2025}~\cite{autohack} is our main dataset: two separate drives of a 2023 Hyundai on public roads, recorded on three buses (chassis C-CAN, powertrain P-CAN and body B-CAN). The training drive has 6.9\,M frames and the test drive 2.7\,M. \textbf{GEM-CAN}~\cite{gemcan} comes from a different vehicle, a GEM e6 autonomous electric vehicle, with DoS, brake tampering and steering tampering attacks; it tests whether a model transfers to another car. Both are converted into one per-frame table (session, bus, timestamp, ID, DLC, 8 payload bytes, class); every frame parsed and every label matched a class. GEM-CAN timestamps turned out to be in milliseconds, not seconds as documented, and AutoHack's nine UDS labels (one per targeted ECU) were merged into one UDS Spoofing class.
 
 \begin{table}[htbp]
 \centering\small
@@ -110,10 +186,7 @@ Share of attack frames & 4.7\,\% & 5.7\,\% & 29.6\,\% \\
 \end{tabular}
 \end{table}
 
-Both datasets are converted into one per-frame table (session, bus, timestamp, CAN ID, DLC, eight payload bytes, class). Every frame parsed and every label matched a class, so no rows were dropped. Two details mattered: GEM-CAN timestamps are in milliseconds, not seconds as documented, and AutoHack spreads UDS attacks over nine labels named after the targeted ECU, which we merge into one UDS Spoofing class.
-
-\subsection{Frame features}
-For every frame we compute 17 features that target the signatures of the attacks (Table~\ref{tab:features}). The most informative ones are relative to the normal behavior of each ID: the logarithm of the time since the previous frame with the same ID, divided by that ID's median period in normal training traffic, is close to 0 for normal frames and strongly negative when frames are injected between the genuine ones (Figure~\ref{fig:eda}). The CAN-ID vocabulary (306 IDs over the three buses), the median periods and the feature scaling are fitted on the training split only. An ID absent from that vocabulary is flagged as unknown.
+\paragraph{Frame features.} For every frame we compute 17 features aimed at the attack signatures (Table~\ref{tab:features}). The most informative ones compare a frame with the normal behavior of its ID: the logarithm of the time since the previous frame of the same ID, divided by that ID's median period in normal training traffic, is close to 0 for normal frames and strongly negative for injected ones (Figure~\ref{fig:eda}). The ID vocabulary (306 IDs), the median periods and the feature scaling are fitted on the training split only; an ID absent from the vocabulary is flagged as unknown.
 
 \begin{table}[htbp]
 \centering\small
@@ -125,105 +198,126 @@ Feature & What it captures \\
 \midrule
 Bus inter-arrival time (log) & floods (DoS, fuzzing) push it toward 0 \\
 Time since same ID (log) & injected frames break the ECU's fixed schedule \\
-Period ratio (log) & time since same ID divided by its normal period; spoofing and replay shorten it \\
-Bit-flip fraction & share of payload bits changed since the last frame of the same ID; about 0.5 for random payloads \\
-DLC, DLC change & payload length and whether it changed for this ID \\
+Period ratio (log) & time since same ID divided by its normal period \\
+Bit-flip fraction & share of payload bits changed since the last frame of the same ID \\
+DLC, DLC change & payload length, and whether it changed for this ID \\
 Payload bytes $b_0..b_7$ & each byte scaled to $[0,1]$ \\
 First seen, unknown ID & ID new in the stream, or never seen in normal training traffic \\
-ID value & specific to one vehicle; removed in the cross-bus and cross-vehicle experiments \\
+ID value & specific to one vehicle; removed in cross-bus and cross-vehicle experiments \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/autohack_eda.png}
-\caption{Left: log period ratio per class on the AutoHack training drive. Normal, DoS and Fuzzing frames sit at 0 (DoS and Fuzzing mostly use IDs absent from normal traffic, whose ratio is undefined and set to 0; they are caught by the unknown-ID and inter-arrival features instead), Spoofing and Replay frames arrive much earlier than their ID's normal period, and UDS requests much later. Right: the attack episodes of the training drive per bus.}
+\includegraphics[width=\linewidth]{autohack_eda.png}
+\caption{Left: log period ratio per class on the AutoHack training drive. Spoofing and Replay frames arrive much earlier than their ID's normal period, UDS requests much later; DoS and Fuzzing mostly use IDs absent from normal traffic (ratio set to 0) and are caught by the unknown-ID and inter-arrival features. Right: attack episodes of the training drive per bus.}
 \label{fig:eda}
 \end{figure}
 
-\subsection{Splits and windows}
-A random split would put frames of the same attack episode in both training and validation sets and inflate every score. We therefore cut the training drive into 20\,s blocks (2\,s for GEM-CAN), assign whole blocks to training or validation so that every class appears in both, and drop frames within 0.5\,s of a block boundary (0.1\,s for GEM-CAN). The AutoHack test drive is a separate recording and is used only for final evaluation. Windows of 64 frames are cut within each continuous stream (one session, one bus, one block), with 50\,\% overlap for training and no overlap for evaluation, so that each evaluated frame is scored once. Figure~\ref{fig:pipeline} summarizes the pipeline. The result is 181,933 training windows, 15,863 validation windows and 42,365 test windows for AutoHack, of which 18 to 21\,\% are attack windows; the share of attack windows is much higher than the share of attack frames, because one attack frame is enough to make a window an attack window.
+\paragraph{Splits and windows.} A random split would put frames of the same attack episode in both training and validation sets and inflate every score. We cut the training drive into 20\,s blocks (2\,s for GEM-CAN), assign whole blocks to training or validation so that every class appears in both, and drop frames within 0.5\,s of a block boundary (0.1\,s for GEM-CAN). The AutoHack test drive is a separate recording used only for final evaluation. Windows of 64 frames are cut inside each continuous stream (one session, one bus, one block), with 50\,\% overlap for training and none for evaluation. A window covers about 25\,ms on C-CAN and P-CAN (about 2,800 frames/s) and 0.2 to 0.5\,s on the slower B-CAN. It is labeled Normal if it has no attack frame, and otherwise with its most frequent attack class; the per-frame labels are kept for localization. This yields 181,933 training, 15,863 validation and 42,365 test windows for AutoHack, 18 to 21\,\% of them attack windows.
+
+\paragraph{Ethical considerations.} Both datasets are public, contain only vehicle bus traffic with no personal or location data, and are used under their licenses (CC BY 4.0 and CC BY-NC 3.0). Our attack injector only reproduces attack statistics inside recorded traffic, for the demonstration.
+
+\subsection{Evaluation Metrics}
+
+Let $\mathrm{TP}_c$, $\mathrm{FP}_c$ and $\mathrm{FN}_c$ be the true positives, false positives and false negatives of class $c$ among the evaluated windows, and $\mathcal{C}$ the set of classes present.
+
+\paragraph{Macro-F1 (main metric).}
+\begin{equation}
+  P_c = \frac{\mathrm{TP}_c}{\mathrm{TP}_c + \mathrm{FP}_c}, \quad
+  R_c = \frac{\mathrm{TP}_c}{\mathrm{TP}_c + \mathrm{FN}_c}, \quad
+  F1_c = \frac{2P_cR_c}{P_c + R_c}, \quad
+  \text{macro-F1} = \frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}} F1_c .
+\end{equation}
+Precision says how often an alarm of class $c$ is right, recall how many windows of class $c$ are found. Since 81\,\% of test windows are normal, accuracy would reward a model that never raises an alarm; macro-F1 instead counts a rare class such as UDS Spoofing as much as Normal.
+
+\paragraph{Detection rate and false-positive rate.} With $\hat y$ the predicted class and 0 = Normal,
+\begin{equation}
+  \mathrm{DR} = \Pr(\hat y \neq 0 \mid y \neq 0), \qquad \mathrm{FPR} = \Pr(\hat y \neq 0 \mid y = 0).
+\end{equation}
+They measure the binary question \emph{is there an attack?}, which matters most in a car: missed attacks are dangerous and false alarms make drivers and analysts ignore the system.
+
+\paragraph{Attack AUROC.} The area under the ROC curve of the score $1 - \hat p_{\text{Normal}}$ for attack vs.\ normal windows, equal to the probability that a random attack window scores higher than a random normal one. It measures how well attacks are separated, independently of the decision threshold.
+
+\paragraph{Localization AUROC and hit@1.} For an attack window with frame labels $y_t \in \{0,1\}$ and frame scores $s_t$ (attention weights or frame-head probabilities), with $\mathcal{A}$ and $\mathcal{N}$ its attack and normal frames,
+\begin{equation}
+  \mathrm{AUROC}_{\text{loc}} = \frac{1}{|\mathcal{A}|\,|\mathcal{N}|}\sum_{i \in \mathcal{A}}\sum_{j \in \mathcal{N}} \mathbb{1}[s_i > s_j], \qquad
+  \text{hit@1} = y_{\arg\max_t s_t},
+\end{equation}
+averaged over attack windows that contain both attack and normal frames. An AUROC of 0.5 is chance and 1 means every attack frame outranks every normal frame; hit@1 says whether the single most suspicious frame is really malicious. These metrics test the second question, \emph{which messages are the attack?}
+
+
+
+%===============================================================================
+%                                METHODOLOGY
+%===============================================================================
+\section{Methodology}\label{sec:method}
+
+\subsection{System Architecture Overview}
+
+Figure~\ref{fig:pipeline} shows the full system, from the raw logs to the interface. Notebook 01 downloads, parses and labels the data, computes frame features, splits by time blocks, calibrates on the training split, cuts windows and trains the classical baselines. Notebook 03 trains and evaluates the deep models and measures localization. Notebook 04 runs the trained model in a Gradio interface, where new traffic goes through the same feature code and calibration as the training data.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, fill=blue!4, align=center, font=\footnotesize, minimum height=9mm, text width=35mm},
+  box/.style={draw, rounded corners=2pt, fill=blue!4, align=center, font=\footnotesize, minimum height=10mm, text width=30mm},
   outbox/.style={box, fill=blue!15, draw=blue!60!black, thick},
   arr/.style={-{Latex[length=2mm]}, thick, gray!70!black}]
 \node[box] (a) {\textbf{1 Download}\\Zenodo, MD5-checked};
-\node[box, right=4mm of a] (b) {\textbf{2 Parse \& label}\\one table, UDS merged};
-\node[box, right=4mm of b] (c) {\textbf{3 Streams}\\session $\times$ bus $\times$ block};
-\node[box, right=4mm of c] (d) {\textbf{4 Features}\\17 per frame};
-\node[box, below=5mm of a] (e) {\textbf{5 Block split}\\20\,s blocks, 0.5\,s purge};
-\node[box, right=4mm of e] (f) {\textbf{6 Calibrate}\\IDs, periods, scaler (train)};
-\node[box, right=4mm of f] (g) {\textbf{7 Windows}\\64 frames + labels};
-\node[outbox, right=4mm of g] (h) {\textbf{8 Models}\\baselines + deep models};
+\node[box, right=3mm of a] (b) {\textbf{2 Parse \& label}\\one table, UDS merged};
+\node[box, right=3mm of b] (c) {\textbf{3 Frame features}\\17 per frame};
+\node[box, right=3mm of c] (d) {\textbf{4 Block split}\\20\,s blocks, purge};
+\node[box, below=5mm of a] (e) {\textbf{5 Calibrate}\\IDs, periods, scaler};
+\node[box, right=3mm of e] (f) {\textbf{6 Windows}\\64 frames + labels};
+\node[box, right=3mm of f] (g) {\textbf{7 Training}\\baselines, deep models};
+\node[outbox, right=3mm of g] (h) {\textbf{8 Evaluation \& demo}\\metrics, Gradio app};
 \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
 \draw[arr] (d.south) -- ++(0,-2.5mm) -| (e.north);
 \draw[arr] (e) -- (f); \draw[arr] (f) -- (g); \draw[arr] (g) -- (h);
 \end{tikzpicture}
-\caption{Data pipeline (Notebook 01). Everything fitted from data (ID vocabulary, normal periods, scaler) uses the training split only.}
+\caption{System pipeline. Everything fitted from data (ID vocabulary, normal periods, scaler) uses the training split only; the demo reuses the same feature code and calibration.}
 \label{fig:pipeline}
 \end{figure}
 
-%======================================================================
-\section{The BrakeGuard Architecture}\label{sec:model}
-%======================================================================
+\subsection{Models Used}
+
+All models are trained from scratch; no pretrained model is used.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  blk/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=11mm, text width=18.5mm},
+  blk/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=11mm, text width=17mm},
   arr/.style={-{Latex[length=2mm]}, thick, gray!70!black},
   lbl/.style={font=\scriptsize, gray!50!black}]
-\node[blk, fill=gray!10] (in) {Window\\$64 \times 17$ features\\+ CAN-ID index};
-\node[blk, fill=orange!15, right=4mm of in] (emb) {ID embedding\\(16-d), concat};
-\node[blk, fill=yellow!20, right=4mm of emb] (cnn) {2 $\times$ Conv1d\\$k{=}5$, 64 ch.\\BN, GELU};
-\node[blk, fill=green!15, right=4mm of cnn] (lstm) {BiLSTM\\$2 \times 64$\\$\mathbf{h}_1..\mathbf{h}_{64}$};
-\node[blk, fill=blue!12, above right=0mm and 7mm of lstm] (att) {Additive\\attention\\$\alpha_t$, context $\mathbf{c}$};
-\node[blk, fill=red!12, below right=0mm and 7mm of lstm] (fh) {Frame head\\Linear\\$\hat s_t$ per frame};
-\node[blk, fill=blue!20, right=4mm of att] (cls) {MLP head\\6 classes\\$\hat{\mathbf{p}}$};
-\node[blk, fill=red!20, right=4mm of fh] (loc) {Localization\\(which frames\\are malicious)};
+\node[blk, fill=gray!10] (in) {Window\\$64 \times 17$\\+ CAN IDs};
+\node[blk, fill=orange!15, right=3mm of in] (emb) {ID embedding\\(16-d)};
+\node[blk, fill=yellow!20, right=3mm of emb] (cnn) {2 $\times$ Conv1d\\$k{=}5$, 64 ch.};
+\node[blk, fill=green!15, right=3mm of cnn] (lstm) {BiLSTM\\$2 \times 64$};
+\node[blk, fill=blue!12, above right=0mm and 6mm of lstm] (att) {Additive\\attention $\alpha_t$};
+\node[blk, fill=red!12, below right=0mm and 6mm of lstm] (fh) {Frame head\\$\hat s_t$};
+\node[blk, fill=blue!20, right=3mm of att] (cls) {MLP head\\6 classes};
+\node[blk, fill=red!20, right=3mm of fh] (loc) {Attack\\frames};
 \draw[arr] (in) -- (emb); \draw[arr] (emb) -- (cnn); \draw[arr] (cnn) -- (lstm);
-\draw[arr] (lstm.east) -- ++(3mm,0) |- (att.west);
-\draw[arr] (lstm.east) -- ++(3mm,0) |- (fh.west);
+\draw[arr] (lstm.east) -- ++(2.5mm,0) |- (att.west);
+\draw[arr] (lstm.east) -- ++(2.5mm,0) |- (fh.west);
 \draw[arr] (att) -- (cls); \draw[arr] (fh) -- (loc);
-\node[lbl, above=0mm of cls] {$\mathcal{L}_{\text{CE}}$ (weighted)};
-\node[lbl, below=0mm of loc] {$\lambda\,\mathcal{L}_{\text{BCE}}$ (frame labels)};
+\node[lbl, above=0mm of cls] {$\mathcal{L}_{\text{CE}}$};
+\node[lbl, below=0mm of loc] {$\lambda\,\mathcal{L}_{\text{BCE}}$};
 \end{tikzpicture}
-\caption{BrakeGuard. Convolutions capture patterns between neighboring frames, the BiLSTM adds context from the whole window, attention pools the sequence for classification, and the frame head scores every frame. Both heads read the same hidden states, so the frame loss also shapes the representation the attention uses. 120\,K parameters (110\,K without the ID embedding).}
+\caption{BrakeGuard. Both heads read the same BiLSTM states, so the frame loss also shapes what the attention attends to. 120\,K parameters (110\,K without the ID embedding).}
 \label{fig:arch}
 \end{figure}
 
-Figure~\ref{fig:arch} shows the network. Let $\mathbf{x}_t \in \mathbb{R}^{17}$ be the features of frame $t$ and $e(\mathrm{id}_t) \in \mathbb{R}^{16}$ a learned embedding of its CAN ID (index 0 for unknown IDs).
-
-\paragraph{Input and convolutions.} The concatenation $[\mathbf{x}_t; e(\mathrm{id}_t)]$ passes through two 1D convolutions with kernel size 5 and 64 channels, each followed by batch normalization, GELU and dropout (0.1). With a receptive field of 9 frames, they detect local patterns such as an ID appearing twice in a row or a burst of identical payloads.
-
-\paragraph{Bidirectional LSTM.} A BiLSTM~\cite{hochreiter1997} with 64 hidden units per direction turns the convolutional features into hidden states $\mathbf{h}_t \in \mathbb{R}^{128}$. Each state sees the whole window, which matters for attacks defined by context, such as a replayed frame that is only suspicious because the same ID was sent shortly before.
-
-\paragraph{Additive attention.} Following Bahdanau et al.~\cite{bahdanau2015},
+\paragraph{BrakeGuard (core model).} Figure~\ref{fig:arch} shows the network. Each frame's features $\mathbf{x}_t \in \mathbb{R}^{17}$ are concatenated with a learned 16-dimensional embedding of its CAN ID. Two 1D convolutions (kernel 5, 64 channels, batch normalization~\cite{ioffe2015}, GELU, dropout 0.1) capture patterns among neighboring frames, with a receptive field of 9 frames. A BiLSTM with 64 units per direction gives states $\mathbf{h}_t \in \mathbb{R}^{128}$ that see the whole window, which matters for attacks defined by context, such as a replayed frame that is only suspicious because its ID was sent shortly before. Additive attention~\cite{bahdanau2015} pools the sequence:
 \begin{equation}
   e_t = \mathbf{v}^\top \tanh(\mathbf{W}\mathbf{h}_t + \mathbf{b}), \qquad
   \alpha_t = \frac{\exp(e_t)}{\sum_{\tau=1}^{T}\exp(e_\tau)}, \qquad
   \mathbf{c} = \sum_{t=1}^{T}\alpha_t\,\mathbf{h}_t ,
 \end{equation}
-with $\mathbf{W} \in \mathbb{R}^{64\times128}$. The context vector $\mathbf{c}$ goes through a classification head (dropout 0.2, a 64-unit GELU layer, then 6 outputs) that produces $\hat{\mathbf{p}}$.
+with $\mathbf{W} \in \mathbb{R}^{64\times128}$, and a classification head (dropout 0.2, a 64-unit GELU layer, 6 outputs) maps $\mathbf{c}$ to the class probabilities $\hat{\mathbf{p}}$. A linear frame head maps each $\mathbf{h}_t$ to a logit $z_t$, the attack probability of frame $t$ being $\hat s_t = \sigma(z_t)$. In the cross-bus and cross-vehicle experiments, the ID value and the ID embedding are removed, since IDs are specific to one bus and one manufacturer.
 
-\paragraph{Frame head and joint loss.} A linear layer maps each $\mathbf{h}_t$ to a logit $z_t$, with $\hat s_t = \sigma(z_t)$. Training minimizes
-\begin{equation}
-  \mathcal{L} = \mathrm{CE}_{\mathbf{w}}\bigl(y, \hat{\mathbf{p}}\bigr) + \lambda \cdot \frac{1}{T}\sum_{t=1}^{T}\mathrm{BCE}_{\rho}\bigl(y_t, z_t\bigr), \qquad \lambda = 0.5,
-\end{equation}
-where $y_t \in \{0,1\}$ says whether frame $t$ is an attack frame. The class weights are $w_c \propto (N / (K n_c))^{1/2}$, normalized to mean 1; the square root softens the inverse-frequency weights, which otherwise make the model raise too many false alarms. The positive weight of the frame loss is $\rho = \bigl((1-\pi)/\pi\bigr)^{1/2}$, with $\pi$ the share of attack frames in the training windows. Window labels alone say \emph{that} a window contains an attack; frame labels also tell the network \emph{where}, and since both heads read the same $\mathbf{h}_t$, this supervision also concentrates the attention on the attack frames.
-
-In experiments that test transfer to another bus or another vehicle, the CAN-ID value and the ID embedding are removed, because IDs are specific to one bus and one manufacturer. The model then has 110\,K parameters.
-
-%======================================================================
-\section{Comparison Models and Training Methodology}\label{sec:training}
-%======================================================================
-
-\subsection{Models}
-All deep models use the same inputs, the same classification head and the same training loop, so that the comparison isolates the architecture (Table~\ref{tab:models}). The classical baselines from Deliverable~2 are trained on 71 summary statistics per window (mean, standard deviation, minimum and maximum of each feature, plus three statistics of the ID distribution).
+\paragraph{Comparison models.} All deep models share the inputs, the classification head and the training loop, so that the comparison isolates the architecture (Table~\ref{tab:models}). The classical baselines from Deliverable~2 use 71 summary statistics per window (mean, standard deviation, minimum and maximum of each feature, plus three statistics of the ID distribution).
 
 \begin{table}[htbp]
 \centering\small
@@ -231,32 +325,36 @@ All deep models use the same inputs, the same classification head and the same t
 \label{tab:models}
 \begin{tabularx}{\linewidth}{lXr}
 \toprule
-Model & Description & Parameters \\
+Model & Description & Params \\
 \midrule
-Logistic Regression & standardized window statistics, balanced class weights & -- \\
-Random Forest~\cite{breiman2001} & 200 trees, at least 2 samples per leaf, balanced class weights per tree & -- \\
-1D-CNN & the two convolutions of BrakeGuard, then global mean and max pooling & 45\,K \\
-BiLSTM & BiLSTM on the raw inputs, mean pooling & 64\,K \\
-CNN-BiLSTM & BrakeGuard without attention and frame head (mean pooling) & 112\,K \\
-Transformer & linear projection, learned positions, 2 pre-norm encoder layers (4 heads, $d{=}64$), attention pooling and frame head, trained with the same frame loss & 87\,K \\
-BrakeGuard, no frame loss & BrakeGuard trained with $\lambda = 0$ (ablation) & 120\,K \\
-\textbf{BrakeGuard} & Conv1d $\times 2$ $\to$ BiLSTM $\to$ additive attention + frame head, $\lambda = 0.5$ & 120\,K \\
+Logistic Regression & window statistics, balanced class weights & -- \\
+Random Forest~\cite{breiman2001} & 200 trees, min.\ 2 samples per leaf, balanced class weights & -- \\
+1D-CNN & BrakeGuard's convolutions, global mean and max pooling & 45\,K \\
+BiLSTM & BiLSTM on the inputs, mean pooling & 64\,K \\
+CNN-BiLSTM & BrakeGuard without attention and frame head & 112\,K \\
+Transformer & 2 pre-norm encoder layers (4 heads, $d{=}64$), learned positions, attention pooling, frame head and frame loss & 87\,K \\
+BG, no frame loss & BrakeGuard trained with $\lambda = 0$ (ablation) & 120\,K \\
+\textbf{BrakeGuard (BG)} & Conv1d $\to$ BiLSTM $\to$ attention + frame head, $\lambda = 0.5$ & 120\,K \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Training}
-All deep models are implemented in PyTorch~\cite{paszke2019} and trained from scratch with AdamW~\cite{loshchilov2019} (learning rate $2\times10^{-3}$, weight decay $10^{-4}$), a one-cycle learning-rate schedule~\cite{smith2019} with 15\,\% warm-up, batches of 512 windows and gradient clipping at norm 1. Training runs for at most 10 epochs with early stopping (patience 3) on the macro-F1 of the validation blocks, and the best checkpoint is kept. The test drive is never used for model selection. Training a BrakeGuard model on the 181,933 AutoHack windows takes about 12 minutes on a 4-core CPU; the 34 deep-learning runs of this report took 4\,h\,6\,min in total. All runs use seed 42. Figure~\ref{fig:curves} shows that training converges within a few epochs.
+\subsection{Training Strategy}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.78\linewidth]{figures/e2_training_curves.png}
-\caption{Training loss and validation macro-F1 for the six deep models in E2. All models reach 0.92--0.97 on the validation blocks of the training drive; Section~\ref{sec:results} shows that the new drive is much harder.}
-\label{fig:curves}
-\end{figure}
+\paragraph{Loss.} BrakeGuard minimizes a joint window and frame loss,
+\begin{equation}
+  \mathcal{L} = \mathrm{CE}_{\mathbf{w}}\bigl(y, \hat{\mathbf{p}}\bigr) + \lambda \cdot \frac{1}{T}\sum_{t=1}^{T}\mathrm{BCE}_{\rho}\bigl(y_t, z_t\bigr), \qquad \lambda = 0.5,
+\end{equation}
+where $y_t \in \{0,1\}$ says whether frame $t$ is an attack frame. The class weights $w_c \propto (N/(K n_c))^{1/2}$, normalized to mean 1, compensate for class imbalance; the square root softens plain inverse-frequency weights, which would be very large for a class as rare as UDS Spoofing. The positive weight of the frame loss, $\rho = \bigl((1-\pi)/\pi\bigr)^{1/2}$ with $\pi$ the share of attack frames, plays the same role for frames. Window labels say \emph{that} a window contains an attack; frame labels also say \emph{where}.
 
-\subsection{Experiments}
-The six experiments test increasingly hard forms of generalization (Table~\ref{tab:experiments}). E3, a per-bus model, was planned in Deliverable~2 and dropped in favor of E4, which answers the more demanding question.
+\paragraph{Optimization.} AdamW~\cite{loshchilov2019} (learning rate $2\times10^{-3}$, weight decay $10^{-4}$), a one-cycle learning-rate schedule~\cite{smith2019} with 15\,\% warm-up, batches of 512 windows and gradient clipping at norm 1. Training runs for at most 10 epochs with early stopping (patience 3) on the validation macro-F1, keeping the best checkpoint. The test drive is never used for model selection. All deep models converge within a few epochs and reach 0.92--0.97 macro-F1 on the validation blocks of the training drive; Section~\ref{sec:results} shows that the new drive is much harder.
+
+
+\subsection{Experimental Setup}
+
+\paragraph{Hardware and software.} All models were trained on a 4-core Intel Xeon CPU (2.1\,GHz) without GPU: about 12 minutes per BrakeGuard run on the AutoHack training set, and 4\,h\,6\,min for all 34 deep-learning runs. We used Python with PyTorch 2.16~\cite{paszke2019} for the deep models, scikit-learn 1.10 for the baselines and metrics, NumPy and pandas for the data pipeline, and Gradio 6 for the interface. The notebooks also run on Google Colab, where the data are cached on Google Drive. All runs use seed 42.
+
+\paragraph{Experiments.} Six experiments test increasingly hard forms of generalization (Table~\ref{tab:experiments}). A per-bus experiment (E3), planned in Deliverable~2, was dropped in favor of E4, which asks the harder question.
 
 \begin{table}[htbp]
 \centering\small
@@ -268,30 +366,34 @@ Experiment & Train on & Test on \\
 \midrule
 E1 same drive & AutoHack training drive & held-out 20\,s blocks of the same drive \\
 E2 new drive & AutoHack training drive & the independent AutoHack test drive \\
-E4 unseen bus & two of the three buses (no ID value or embedding) & the third bus, test drive \\
+E4 unseen bus & two of the three buses & the third bus, test drive \\
 E5 GEM-CAN & GEM-CAN training blocks & GEM-CAN test blocks \\
-E6 new vehicle & AutoHack (Hyundai), binary labels & all of GEM-CAN (GEM e6), attack vs.\ normal \\
+E6 new vehicle & AutoHack (Hyundai), binary & all of GEM-CAN (GEM e6), attack vs.\ normal \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Two differences between the classical and deep models should be kept in mind. The deep models use the validation blocks for early stopping, so in E2, E4 and E6 they train on the training blocks only, while the classical baselines train on training and validation blocks together. In E1 the validation blocks are the test set, so the deep models train for a fixed 10 epochs without early stopping. Finally, in E4 and E6 the models never see windows of the test bus or vehicle, but the per-ID statistics used by the features (known IDs and normal periods) are taken from that bus's or vehicle's own normal training traffic. This mirrors a deployment in which the IDS records a few minutes of normal traffic on the new bus before it starts monitoring.
+Three protocol details matter for reading the results. The deep models use the validation blocks for early stopping, so in E2, E4 and E6 they train on the training blocks only, while the classical baselines train on training and validation blocks together (about 9\,\% more windows). In E1 the validation blocks are the test set, so the deep models train for a fixed 10 epochs. In E4 and E6 the models never see windows of the test bus or vehicle, but the per-ID statistics of the features (known IDs, normal periods) come from that bus's or vehicle's own normal training traffic, as if the IDS recorded a few minutes of normal traffic before monitoring a new bus.
 
-%======================================================================
-\section{Results}\label{sec:results}
-%======================================================================
 
-\subsection{Classification}
-Table~\ref{tab:main} gives the macro-F1 of every model in every experiment, and Table~\ref{tab:fpr} the false-positive rates.
+
+%===============================================================================
+%                           RESULTS AND DISCUSSION
+%===============================================================================
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Quantitative Results}
+
+\paragraph{Overview.} Table~\ref{tab:main} gives the macro-F1 of every model in every experiment. False-positive rates matter as much for an IDS: C-CAN produces about 44 windows per second, so a false-positive rate of 0.1\,\% already means about 160 false alarms per hour on that bus. On the new drive, the Random Forest flags 0.08\,\% of normal windows, BrakeGuard 0.21\,\% and Logistic Regression 4.1\,\%; on unseen buses, BrakeGuard flags 5.7--11.6\,\% against 0.8--1.9\,\% for the Random Forest.
 
 \begin{table}[htbp]
 \centering\footnotesize
-\setlength{\tabcolsep}{4.2pt}
-\caption{Macro-F1 (higher is better). Best per row in bold. LR: Logistic Regression, RF: Random Forest, BG: BrakeGuard, no FL: without frame loss. -- : not run (E1 and E6 compare BrakeGuard with the strongest baselines only).}
+\setlength{\tabcolsep}{3.2pt}
+\caption{Macro-F1 (higher is better); best per row in bold. LR: Logistic Regression, RF: Random Forest, BG: BrakeGuard, no FL: without frame loss. --: not run (E1 and E6 compare BrakeGuard with the strongest baselines).}
 \label{tab:main}
 \begin{tabular}{lcccccccc}
 \toprule
-Experiment & LR & RF & 1D-CNN & BiLSTM & CNN-BiLSTM & Transformer & BG, no FL & \textbf{BG} \\
+Experiment & LR & RF & 1D-CNN & BiLSTM & CNN-BiLSTM & Transf. & BG, no FL & \textbf{BG} \\
 \midrule
 E1 same drive         & 0.858 & 0.927 & -- & -- & 0.951 & -- & -- & \best{0.971} \\
 E2 new drive          & 0.888 & \best{0.962} & 0.870 & 0.808 & 0.821 & 0.901 & 0.835 & 0.852 \\
@@ -299,46 +401,28 @@ E4 unseen B-CAN       & 0.252 & 0.522 & 0.522 & \best{0.713} & 0.576 & 0.472 & 0
 E4 unseen C-CAN       & 0.640 & 0.786 & 0.702 & 0.639 & 0.682 & \best{0.829} & 0.738 & 0.721 \\
 E4 unseen P-CAN       & 0.820 & 0.889 & \best{0.899} & 0.876 & 0.865 & 0.888 & 0.887 & 0.885 \\
 E5 GEM-CAN            & \best{0.875} & 0.692 & 0.692 & 0.706 & 0.692 & 0.692 & 0.706 & 0.706 \\
-E6 new vehicle (binary) & 0.232 & \best{0.987} & -- & -- & 0.984 & -- & -- & 0.959 \\
+E6 new vehicle        & 0.232 & \best{0.987} & -- & -- & 0.984 & -- & -- & 0.959 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-\centering\footnotesize
-\setlength{\tabcolsep}{4.2pt}
-\caption{False-positive rate on normal windows (lower is better). C-CAN produces about 44 windows per second, so 0.1\,\% already means about 160 false alarms per hour on that bus.}
-\label{tab:fpr}
-\begin{tabular}{lcccccccc}
-\toprule
-Experiment & LR & RF & 1D-CNN & BiLSTM & CNN-BiLSTM & Transformer & BG, no FL & BG \\
-\midrule
-E1 & 3.27\,\% & \best{0.02\,\%} & -- & -- & 0.32\,\% & -- & -- & 0.18\,\% \\
-E2 & 4.09\,\% & \best{0.08\,\%} & 0.33\,\% & 0.30\,\% & 0.31\,\% & 0.36\,\% & 0.13\,\% & 0.21\,\% \\
-E4 B-CAN & 100\,\% & 0.83\,\% & 68.0\,\% & 4.14\,\% & 0.55\,\% & 0.83\,\% & \best{0.00\,\%} & 11.6\,\% \\
-E4 C-CAN & 32.0\,\% & \best{1.85\,\%} & 4.32\,\% & 16.3\,\% & 7.78\,\% & 2.55\,\% & 11.0\,\% & 9.88\,\% \\
-E4 P-CAN & 6.27\,\% & \best{1.67\,\%} & 5.41\,\% & 7.39\,\% & 6.24\,\% & 5.59\,\% & 6.68\,\% & 5.66\,\% \\
-E6 & 100\,\% & \best{0.06\,\%} & -- & -- & 0.45\,\% & -- & -- & 3.45\,\% \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\paragraph{Same drive (E1).} BrakeGuard is the best of the four models compared, with a macro-F1 of 0.971, a detection rate of 99.1\,\% and 0.18\,\% false positives. It improves on the Random Forest (0.927) and on the same network without attention (CNN-BiLSTM, 0.951).
+\paragraph{Same drive (E1).} BrakeGuard is the best of the four models compared, with a macro-F1 of 0.971, a detection rate of 99.1\,\% and 0.18\,\% false positives, ahead of the Random Forest (0.927) and of the same network without attention (CNN-BiLSTM, 0.951).
 
-\paragraph{New drive (E2).} On the independent test drive, the Random Forest remains the best classifier (0.962), followed by the Transformer (0.901) and the 1D-CNN (0.870); BrakeGuard scores 0.852. All deep models still rank attack windows above normal ones almost perfectly (attack AUROC 0.98--1.00, 0.993 for BrakeGuard), so the attack signal is there; the errors come from the final decision on two classes. The confusion matrix (Figure~\ref{fig:confusion}) shows where. BrakeGuard classifies DoS and Fuzzing perfectly and Replay at 98\,\%, but recalls only 34\,\% of Spoofing windows, confusing 35\,\% with Normal and 30\,\% with Replay, and 72\,\% of UDS Spoofing windows. Spoofing and Replay both insert frames of legitimate IDs ahead of schedule, so their timing signatures overlap (Figure~\ref{fig:eda}); UDS requests are a handful of frames per second, so a window often contains a single one. The 1D-CNN and the Transformer show the same Spoofing weakness (recall 34\,\% and 44\,\%), which points to the data rather than to one architecture. All deep models reach 0.92--0.97 on the validation blocks of the training drive (Figure~\ref{fig:curves}) but 0.81--0.90 on the new drive: the Spoofing attacks of the test drive look different from those seen in training, and the window statistics of the Random Forest, which also trains on the validation blocks, transfer better.
+\paragraph{New drive (E2) and error analysis.} On the independent test drive, the Random Forest remains the best classifier (0.962), followed by the Transformer (0.901) and the 1D-CNN (0.870); BrakeGuard scores 0.852. All deep models still rank attack windows above normal ones almost perfectly (attack AUROC 0.98--1.00, 0.993 for BrakeGuard): the attack signal is there, and the errors come from the final decision on two classes. The confusion matrix (Figure~\ref{fig:confusion}) shows that BrakeGuard classifies DoS and Fuzzing perfectly and Replay at 98\,\%, but recalls only 34\,\% of Spoofing windows, confusing 35\,\% with Normal and 30\,\% with Replay, and 72\,\% of UDS Spoofing windows. Spoofing and Replay both insert frames of legitimate IDs ahead of schedule, so their timing signatures overlap (Figure~\ref{fig:eda}); UDS requests are a few frames per second, so an attack window often contains a single one. The 1D-CNN and the Transformer show the same Spoofing weakness (recall 34\,\% and 44\,\%), which points to the data rather than to one architecture.
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[c]{0.4\linewidth}
+\begin{minipage}[c]{0.42\linewidth}
 \centering
-\includegraphics[width=\linewidth]{figures/e2_brakeguard_confusion.png}
+\includegraphics[width=\linewidth]{e2_brakeguard_confusion.png}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.56\linewidth}
+\begin{minipage}[c]{0.55\linewidth}
 \centering\footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccc}
 \toprule
-Class (windows) & Precision & Recall & F1 \\
+Class (windows) & Prec. & Recall & F1 \\
 \midrule
 Normal (34,280)      & 0.972 & 0.998 & 0.985 \\
 DoS (1,004)          & 0.979 & 1.000 & 0.989 \\
@@ -353,131 +437,96 @@ UDS Spoofing (989)   & 0.969 & 0.719 & 0.825 \\
 \label{fig:confusion}
 \end{figure}
 
-\paragraph{Unseen bus (E4).} Without the ID value and embedding, and with one bus held out, the best deep model beats the Random Forest on every bus: clearly on B-CAN (BiLSTM 0.713, BrakeGuard 0.656, against 0.522) and C-CAN (Transformer 0.829 against 0.786), and narrowly on P-CAN (1D-CNN 0.899 against 0.889, all models between 0.865 and 0.899). But no deep model wins on every bus; BrakeGuard beats the Random Forest only on B-CAN, and the deep models raise more false alarms than the Random Forest in this setting (Table~\ref{tab:fpr}), which is the main obstacle to deploying a single model across buses.
+\paragraph{Unseen bus (E4).} Without the ID value and embedding, the best deep model beats the Random Forest on every held-out bus: clearly on B-CAN (BiLSTM 0.713, BrakeGuard 0.656, against 0.522) and C-CAN (Transformer 0.829 against 0.786), narrowly on P-CAN (1D-CNN 0.899 against 0.889). But the best model changes from bus to bus, BrakeGuard beats the Random Forest only on B-CAN, and the deep models raise more false alarms than the Random Forest here.
 
-\paragraph{GEM-CAN and new vehicle (E5, E6).} The GEM-CAN test set has only 6 brake and 2 steering tampering windows, so one mistake moves the macro-F1 by more than 0.1. Every deep model classifies all 259 normal and 88 DoS windows correctly and 5 of the 6 brake tampering windows, but misses both steering windows, which caps the macro-F1 at 0.69--0.71. In E6, BrakeGuard trained only on the Hyundai detects 96.4\,\% of GEM e6 attack windows (macro-F1 0.959), close to the CNN-BiLSTM (0.984) and the Random Forest (0.987). Because GEM-CAN's normal and attack recordings come from different sessions, part of this success may reflect the session rather than the attack.
+\paragraph{GEM-CAN and new vehicle (E5, E6).} The GEM-CAN test set has only 6 brake and 2 steering tampering windows. Every deep model classifies all 259 normal and 88 DoS windows correctly and 5 of the 6 brake windows, but misses both steering windows, which caps the macro-F1 at 0.69--0.71. In E6, BrakeGuard trained only on the Hyundai detects 96.4\,\% of GEM e6 attack windows (macro-F1 0.959), close to the CNN-BiLSTM (0.984) and the Random Forest (0.987).
 
-\subsection{Attack localization}\label{sec:loc}
+\paragraph{Localization.} This is BrakeGuard's clearest contribution (Table~\ref{tab:loc}). On the new drive its attention ranks the true attack frames with an AUROC of 0.920, and its top-weighted frame is an attack frame in 88\,\% of windows, against 30\,\% by chance. A window-level classifier such as the Random Forest gives no frame-level output at all.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Localization: mean per-window AUROC of the frame scores against the true attack frames (0.5 = chance), on attack windows that contain both attack and normal frames. hit@1: share of these windows whose top-scored frame is an attack frame (chance in brackets).}
+\caption{Localization AUROC of the frame scores (0.5 = chance), on attack windows with both attack and normal frames; hit@1 with chance level in brackets.}
 \label{tab:loc}
 \begin{tabular}{lrccccc}
 \toprule
-Experiment & Windows & \multicolumn{2}{c}{BrakeGuard} & BG, no FL & Transformer & BG hit@1 \\
+Experiment & Windows & \multicolumn{2}{c}{BrakeGuard} & BG, no FL & Transf. & BG hit@1 \\
 \cmidrule(lr){3-4}
  & & attention & frame head & attention & attention & \\
 \midrule
-E1 same drive   & 3,308 & \best{0.964} & \best{0.969} & -- & -- & 95.2\,\% (22.5\,\%) \\
-E2 new drive    & 8,082 & \best{0.920} & \best{0.920} & 0.697 & 0.894 & 88.4\,\% (29.8\,\%) \\
-E4 unseen B-CAN & 1,976 & 0.789 & 0.840 & 0.581 & \best{0.896} & 69.6\,\% (55.2\,\%) \\
-E4 unseen C-CAN & 3,179 & 0.911 & \best{0.940} & 0.671 & 0.918 & 81.9\,\% (21.7\,\%) \\
-E4 unseen P-CAN & 2,927 & 0.927 & \best{0.940} & 0.732 & 0.917 & 89.0\,\% (21.4\,\%) \\
+E1 same drive   & 3,308 & \best{0.964} & \best{0.969} & -- & -- & 95\,\% (23\,\%) \\
+E2 new drive    & 8,082 & \best{0.920} & \best{0.920} & 0.697 & 0.894 & 88\,\% (30\,\%) \\
+E4 B-CAN & 1,976 & 0.789 & 0.840 & 0.581 & \best{0.896} & 70\,\% (55\,\%) \\
+E4 C-CAN & 3,179 & 0.911 & \best{0.940} & 0.671 & 0.918 & 82\,\% (22\,\%) \\
+E4 P-CAN & 2,927 & 0.927 & \best{0.940} & 0.732 & 0.917 & 89\,\% (21\,\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Localization is where BrakeGuard makes its clearest contribution (Table~\ref{tab:loc}). On the new drive, its attention ranks the true attack frames with an AUROC of 0.920, and its highest-weighted frame is an attack frame in 88\,\% of windows, against 30\,\% by chance. A window-level classifier such as the Random Forest gives no frame-level output at all. Figure~\ref{fig:loc} shows typical windows: attention and frame scores follow the injected DoS, Fuzzing and UDS frames closely and cover most Spoofing bursts; Replay is the hardest case, because replayed frames are exact copies of legitimate ones and differ only in their timing.
+\paragraph{Ablation: the frame loss.} Trained with window labels only ($\lambda = 0$), the same network reaches a similar macro-F1 (0.835 against 0.852 in E2), but its attention localizes poorly: AUROC 0.697 in E2 and 0.58--0.73 on unseen buses. Unsupervised attention is not an explanation~\cite{jain2019}; frame-level supervision makes it one, at no cost in classification. The Transformer, trained with the same frame loss, localizes about as well (0.894), which confirms that the gain comes from the supervision rather than from one architecture.
 
-\paragraph{Ablation: the frame loss.} Trained with window labels only ($\lambda = 0$), the same network reaches a similar macro-F1 (0.835 against 0.852 in E2), but its attention localizes poorly: AUROC 0.697 in E2 and 0.58--0.73 on the unseen buses, and its untrained frame head is worse than chance on C-CAN and P-CAN. Unsupervised attention, in other words, is not an explanation~\cite{jain2019}; frame-level supervision makes it one, at no cost in classification. The Transformer, trained with the same frame loss, localizes about as well (0.894 in E2) and is the best localizer on B-CAN, which confirms that the gain comes from the supervision rather than from the specific architecture.
+\paragraph{Efficiency.} BrakeGuard classifies a window in 0.8--1.2\,ms on one CPU core at batch size 1, while a window spans at least 23\,ms of traffic, so it keeps up with the busiest bus in real time. Its checkpoint is 0.4\,MB.
+
+\subsection{Qualitative Results}
+
+\paragraph{Sample predictions.} Figure~\ref{fig:loc} shows one window per attack class of the new drive. Attention and frame scores follow the injected DoS, Fuzzing and UDS frames closely and cover most Spoofing bursts. Replay is the hardest case: replayed frames are exact copies of legitimate ones and differ only in their timing.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.56\linewidth]{figures/localization_E2_cross_session_brakeguard.png}
+\includegraphics[width=0.62\linewidth]{localization_E2_cross_session_brakeguard.png}
 \caption{BrakeGuard on one window per attack class of the new drive (E2). Pink: true attack frames; blue: attention $\alpha_t$; orange dashed: frame-head probability $\hat s_t$.}
 \label{fig:loc}
 \end{figure}
 
-\subsection{Efficiency}
-BrakeGuard classifies one window in 0.8--1.2\,ms on a CPU at batch size 1, while a window covers at least 23\,ms of traffic, so a single CPU core keeps up with the busiest bus in real time. The 1D-CNN is the fastest model (0.17\,ms); the recurrent models take 0.6--1.2\,ms. With 120\,K parameters (0.4\,MB checkpoint), BrakeGuard is small enough for an in-vehicle gateway.
-
-%======================================================================
-\section{Demonstration}\label{sec:demo}
-%======================================================================
-
-The trained model is demonstrated in a Gradio application (Notebook~04) that runs on a CPU Colab runtime and needs a single 26\,MB file holding the checkpoint, the test drive, attack-free raw traffic and the training calibration. The application has four tabs:
-\begin{itemize}
-  \item \textbf{Replay the test drive}: runs BrakeGuard over the recorded attacks of the unseen test drive and plots its attack probability against the true attack windows.
-  \item \textbf{Inject an attack}: the user chooses a bus, an attack type, its start, duration and intensity. Synthetic attack frames, shaped after the measured statistics of the real AutoHack attacks (rates, burst patterns, targeted IDs, UDS service and data identifiers), are inserted into real attack-free traffic, processed with Notebook~01's feature code and calibration, and classified.
-  \item \textbf{Mystery attack}: the application secretly injects a random attack, or none, on a random bus at a random time; BrakeGuard reports whether there is an attack, its type, its time span and the frames it points at, and the user then reveals the answer.
-  \item \textbf{Upload a CAN log}: the user uploads a CSV file in the AutoHack format. BrakeGuard scans every bus, lists the attack episodes it finds with their type and time span, scores itself against the labels when the file has them, and returns its per-window verdicts as a CSV file.
-\end{itemize}
-
-Across all attacks and buses, the injector confirms the test-drive results. Attack-free traffic raises no false alarm on any bus. DoS and Fuzzing are always detected and named correctly, with attention on the injected frames; UDS Spoofing is detected in 62--100\,\% of the affected windows; Replay is detected and named, but its frames cannot be singled out; Spoofing is detected but mostly named Replay. In 40 mystery rounds, BrakeGuard gave the right answer 32 times; the 8 errors were all Spoofing attacks that it detected but named Replay, and it missed no attack and raised no false alarm. On an unlabelled 30\,s log cut from the test drive, BrakeGuard reported Spoofing on C-CAN from 211.9 to 231.6\,s and UDS Spoofing on P-CAN at 207.0--207.6\,s; the hidden labels place them at 211.7--231.7\,s and 205.0--207.6\,s, the first two seconds of the file being used to warm up the timing features (Figure~\ref{fig:demo}).
+\paragraph{Interface and inference.} The trained model runs in a Gradio application (Notebook 04) on a CPU Colab runtime, from a single 26\,MB file with the checkpoint, the test drive, attack-free traffic and the training calibration. It has four tabs: \emph{Replay the test drive} runs the model over the recorded attacks of the unseen test drive; \emph{Inject an attack} inserts synthetic attack frames, shaped after the measured statistics of the AutoHack attacks, into real attack-free traffic, with the bus, type, start, duration and intensity chosen by the user; \emph{Mystery attack} injects a random attack, or none, and lets the user compare the model's verdict with the hidden answer; and \emph{Upload a CAN log} analyzes a CSV file in the AutoHack format and lists the attack episodes found per bus (Figure~\ref{fig:demo}).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.62\linewidth]{figures/demo_upload.png}
-\caption{The \emph{Upload a CAN log} tab on an unlabelled 30\,s log of the test drive: share of windows flagged per bus over time, and the report listing the two attack episodes found, with their type and time span.}
+\includegraphics[width=0.72\linewidth]{demo_upload.png}
+\caption{The \emph{Upload a CAN log} tab on an unlabelled 30\,s log of the test drive: share of windows flagged per bus over time, and the report of the two attack episodes found.}
 \label{fig:demo}
 \end{figure}
 
-%======================================================================
-\section{Limitations}
-%======================================================================
+The interface confirms the test-drive results. Attack-free traffic raises no false alarm on any bus. Injected DoS and Fuzzing are always detected and named, with attention on the injected frames; UDS Spoofing is detected in 62--100\,\% of the affected windows; Replay is detected and named but its frames cannot be singled out; Spoofing is detected but mostly named Replay. In 40 mystery rounds, BrakeGuard was right 32 times; the 8 errors were all Spoofing attacks detected but named Replay, with no missed attack and no false alarm. On the unlabelled log of Figure~\ref{fig:demo}, it reported Spoofing on C-CAN at 211.9--231.6\,s and UDS Spoofing on P-CAN at 207.0--207.6\,s; the hidden labels place them at 211.7--231.7\,s and 205.0--207.6\,s, the first 2\,s of the file serving to warm up the timing features.
 
-The results above come with the following limitations.
+\subsection{Critical Discussion}
+
+\paragraph{Strengths.} BrakeGuard is the most accurate model when training and test traffic come from the same drive, detects every DoS and Fuzzing window and 98\,\% of Replay windows on a new drive, and, with the Transformer trained the same way, is the only model that tells the analyst which frames are malicious. It is small and fast enough for an in-vehicle gateway.
+
+\paragraph{Why the Random Forest wins on the new drive.} All deep models reach 0.92--0.97 macro-F1 on the validation blocks of the training drive but 0.81--0.90 on the new drive, mostly because of Spoofing. The Spoofing attacks of the test drive look different from those seen in training, and the Random Forest's window statistics (minimum, maximum and spread of each feature) appear to transfer better than the patterns the deep models learned. The Random Forest also trains on 9\,\% more data. Among deep models, the Transformer and the 1D-CNN generalize best to the new drive; both see the window at once rather than step by step, which may make them less sensitive to drive-specific timing.
+
+\paragraph{Unexpected findings.} The frame loss barely changes classification but transforms localization (0.697 to 0.920). On unseen buses, which deep model is best changes from bus to bus, and the simplest model (1D-CNN) wins on P-CAN.
+
+\paragraph{Limitations and potential biases.}
 \begin{itemize}
-  \item \textbf{Compute.} All deep models were trained on a CPU for at most 10 epochs, with one seed each. Differences of a few hundredths of macro-F1 between deep models may therefore not be significant; the notebook supports several seeds to report a mean and standard deviation.
-  \item \textbf{Unequal training data.} In E2, E4 and E6, the classical baselines train on the validation blocks as well, about 9\,\% more windows, which the deep models use only for early stopping.
-  \item \textbf{Spoofing on a new drive.} The main weakness of BrakeGuard. Spoofing and Replay overlap in their timing signatures; we suspect that the model does not exploit the payload of each ID enough to separate them.
-  \item \textbf{Small GEM-CAN test set.} Eight tampering windows make E5 indicative only, and E6 may partly measure the difference between GEM-CAN's recording sessions.
-  \item \textbf{Unseen buses.} E4 assumes a recording of normal traffic on the new bus for the per-ID features, and BrakeGuard still raises up to 10--12\,\% false alarms there, far too many for deployment without per-bus tuning.
-  \item \textbf{Synthetic attacks.} The injector reproduces the statistics of the AutoHack attacks but not every detail of a real attacker; its results support the test-drive results but do not replace them.
+  \item \textbf{Compute:} CPU training for at most 10 epochs with one seed; differences of a few hundredths of macro-F1 between deep models may not be significant.
+  \item \textbf{Spoofing on a new drive:} the main weakness of BrakeGuard; we suspect the model does not exploit the payload of each ID enough to separate Spoofing from Replay.
+  \item \textbf{Unseen buses:} E4 assumes a recording of normal traffic on the new bus, and BrakeGuard still raises up to 10--12\,\% false alarms there.
+  \item \textbf{Dataset bias:} AutoHack covers one car model and five attack types; GEM-CAN's test set has only 8 tampering windows, and its normal and attack recordings come from different sessions, so E6 may partly measure the session rather than the attack.
+  \item \textbf{Synthetic attacks:} the injector reproduces the statistics of the real attacks but not every detail of a real attacker.
 \end{itemize}
 
-%======================================================================
-\section{Conclusion and Perspectives}
-%======================================================================
 
-We built BrakeGuard, a 120\,K-parameter convolutional--recurrent network with additive attention that detects, classifies and localizes intrusions in CAN traffic, and evaluated it against two classical baselines and five deep models in six experiments of increasing difficulty. Trained with a joint window and frame loss, it reaches a macro-F1 of 0.971 on held-out traffic of the training drive and localizes attack frames on a new drive with an AUROC of 0.920, against 0.697 without frame supervision. A Random Forest remains the better classifier on the new drive, mainly because of Spoofing attacks, and generalization across buses still costs too many false alarms. A Gradio demonstrator shows the model working on real, injected and uploaded traffic.
 
-Several directions follow directly from these results:
-\begin{enumerate}
-  \item \textbf{Hybrid detection}: combine the Random Forest's window decision with BrakeGuard's frame scores, keeping the best classifier and adding localization.
-  \item \textbf{Payload-aware features} for Spoofing, such as the distance of a payload from the last payloads of the same ID, to separate it from Replay.
-  \item \textbf{Longer GPU training} with several seeds and a hyperparameter search on $\lambda$, the window length and the model size.
-  \item \textbf{Self-supervised pre-training} on the large amount of normal traffic (masked frame prediction), followed by fine-tuning, to improve transfer to new buses and vehicles.
-  \item \textbf{Per-bus threshold calibration} on a few minutes of normal traffic, to bring the false-positive rate on a new bus down to the Random Forest's level.
-\end{enumerate}
+%===============================================================================
+%                                   CONCLUSION
+%===============================================================================
+\section{Conclusion}\label{sec:conclusion}
 
-\paragraph{Reproducibility.} All code is in the repository \url{https://github.com/ghadabezine/brakeguard}: Notebook~01 prepares the data and trains the baselines, Notebook~03 trains and evaluates all deep models and skips runs that already have results, and Notebook~04 runs the demonstrator. The repository also contains every checkpoint, every result table and the figures of this report.
+\paragraph{Main findings.} We built BrakeGuard, a 120\,K-parameter convolutional--recurrent network with additive attention that detects, classifies and localizes intrusions in CAN traffic, and compared it with two classical baselines and five deep models in six experiments. Trained with a joint window and frame loss, it reaches a macro-F1 of 0.971 on held-out traffic of the training drive and localizes attack frames on a new drive with an AUROC of 0.920, against 0.697 without frame supervision.
 
-%======================================================================
-\begin{thebibliography}{99}\footnotesize
-\setlength{\itemsep}{1pt}
+\paragraph{What worked, what did not, and our contribution.} Frame-level supervision, time-block splits and a feature pipeline shared by training and inference worked well, and the interface runs the trained model on real, injected and uploaded traffic. A Random Forest, however, remains the better classifier on a new drive (0.962 against 0.852), mainly because of Spoofing, and transfer to a new bus still costs too many false alarms. Beyond the model, the project contributes a reproducible protocol that tests generalization across drives, buses and vehicles, and evidence that unsupervised attention should not be trusted to localize CAN attacks while supervised attention can.
 
-\bibitem{autohack} AutoHack 2025 CAN intrusion dataset. Zenodo, \href{https://doi.org/10.5281/zenodo.20321379}{doi:10.5281/zenodo.20321379}, CC BY 4.0.
+\paragraph{Validity threats and mitigation.} Data leakage was mitigated by time-block splits with purged boundaries, calibration on training data only and a test drive used only once, for final evaluation. The single seed and short CPU training remain threats; the notebooks support several seeds to report means and standard deviations. The small GEM-CAN test set limits conclusions on that dataset, which we report as indicative only.
 
-\bibitem{gemcan} GEM-CAN dataset. Zenodo, \href{https://doi.org/10.5281/zenodo.19161139}{doi:10.5281/zenodo.19161139}, CC BY-NC 3.0.
+\paragraph{Future directions.} (1) Combine the Random Forest's window decision with the frame scores of BrakeGuard, keeping the best classifier and adding localization. (2) Add payload-aware features, such as the distance of a payload from the last payloads of the same ID, to separate Spoofing from Replay. (3) Train longer on a GPU with several seeds and tune $\lambda$, the window length and the model size. (4) Pre-train on the abundant normal traffic with a self-supervised task, such as masked frame prediction, and calibrate per-bus thresholds on a few minutes of normal traffic, to improve transfer to new buses and vehicles.
 
-\bibitem{miller2015} C.~Miller and C.~Valasek. Remote exploitation of an unaltered passenger vehicle. \emph{Black Hat USA}, 2015.
+\paragraph{Reproducibility.} All code is in the repository \url{https://github.com/ghadabezine/brakeguard}: Notebook 01 prepares the data and trains the baselines, Notebook 03 trains and evaluates the deep models, and Notebook 04 runs the interface. The repository also contains every checkpoint, every result table and the figures of this report.
 
-\bibitem{kang2016} M.-J.~Kang and J.-W.~Kang. Intrusion detection system using deep neural network for in-vehicle network security. \emph{PLoS ONE}, 11(6):e0155781, 2016.
+\newpage
 
-\bibitem{taylor2016} A.~Taylor, S.~Leblanc and N.~Japkowicz. Anomaly detection in automobile control network data with long short-term memory networks. In \emph{IEEE International Conference on Data Science and Advanced Analytics (DSAA)}, 2016.
-
-\bibitem{seo2018} E.~Seo, H.~M.~Song and H.~K.~Kim. GIDS: GAN based intrusion detection system for in-vehicle network. In \emph{16th Annual Conference on Privacy, Security and Trust (PST)}, 2018.
-
-\bibitem{song2020} H.~M.~Song, J.~Woo and H.~K.~Kim. In-vehicle network intrusion detection using deep convolutional neural network. \emph{Vehicular Communications}, 21:100198, 2020.
-
-\bibitem{hochreiter1997} S.~Hochreiter and J.~Schmidhuber. Long short-term memory. \emph{Neural Computation}, 9(8):1735--1780, 1997.
-
-\bibitem{bahdanau2015} D.~Bahdanau, K.~Cho and Y.~Bengio. Neural machine translation by jointly learning to align and translate. In \emph{ICLR}, 2015.
-
-\bibitem{vaswani2017} A.~Vaswani et al. Attention is all you need. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
-
-\bibitem{jain2019} S.~Jain and B.~C.~Wallace. Attention is not explanation. In \emph{NAACL-HLT}, 2019.
-
-\bibitem{breiman2001} L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
-
-\bibitem{loshchilov2019} I.~Loshchilov and F.~Hutter. Decoupled weight decay regularization. In \emph{ICLR}, 2019.
-
-\bibitem{smith2019} L.~N.~Smith and N.~Topin. Super-convergence: very fast training of neural networks using large learning rates. In \emph{Artificial Intelligence and Machine Learning for Multi-Domain Operations Applications}, Proc.\ SPIE 11006, 2019.
-
-\bibitem{paszke2019} A.~Paszke et al. PyTorch: an imperative style, high-performance deep learning library. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
-
-\end{thebibliography}
+%===============================================================================
+%                                  REFERENCES
+%===============================================================================
+\printbibliography
 
 \end{document}
