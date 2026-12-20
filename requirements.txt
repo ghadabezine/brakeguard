@@ -8,3 +8,4 @@ torch>=2.2
 requests
 tqdm
 gradio
+pytest

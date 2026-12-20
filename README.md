@@ -16,6 +16,7 @@ Architecture: 1D convolutions → bidirectional LSTM → additive attention, plu
 | `notebooks/03_models.ipynb` | Trains BrakeGuard and 5 deep comparison models on the same windows and experiments, evaluates localization, and contains the **Gradio demo** (section 9) |
 | `notebooks/04_demo.ipynb` | Standalone live demo of the trained model (no training needed) |
 | `notebooks/03_models_executed.ipynb` | The training run behind the results below, with its outputs |
+| `tests/` | Automated tests (pytest): parsers, features, model, trained checkpoint, demo, and report numbers |
 | `demo/brakeguard_demo_bundle.npz` | Trained model and test drive in one file, for the demo |
 | `results/` | All metrics: `all_results_summary.csv` (every model and experiment), `dl_results.csv` (deep models in full), `baseline_results.csv`, `localization_summary.csv` |
 | `checkpoints/` | Trained weights for every run (about 0.4 MB each) |
@@ -63,6 +64,22 @@ Notebook 03, section 9, has the same app at the end of a training run. It starts
 | B-CAN | from 13 s: UDS, then Spoofing, Replay, Fuzzing and DoS |
 | C-CAN | UDS at 162 s, Spoofing 212 s, Replay 237 s, DoS 296 s, Fuzzing 357 s |
 | P-CAN | UDS at 189 s, DoS 257 s, Replay 271 s, Spoofing 313 s, Fuzzing 387 s |
+
+## Tests
+
+```bash
+pip install -r requirements.txt
+pytest tests -q
+```
+
+The 43 tests take about 30 s on a CPU and need no dataset download: they use `demo/brakeguard_demo_bundle.npz`, `demo/samples/`, `results/` and `checkpoints/`. The project code lives in the notebooks, so the tests run the code cells of `notebooks/04_demo.ipynb` (which copies the model from Notebook 03 and the parsers and features from Notebook 01) rather than a separate copy.
+
+| File | What it checks |
+|---|---|
+| `test_parsing_and_features.py` | hex IDs and payloads are parsed; AutoHack CSVs are read with or without `Interface` and `Label`; the 17 features have no NaN; a written CSV reads back identically |
+| `test_model.py` | output shapes; attention sums to 1; about 120 K parameters (110 K without the ID embedding); seeding is deterministic; the joint loss decreases when training on one batch; all comparison models share the interface |
+| `test_trained_model.py` | the E2 checkpoint reproduces the reported test-drive scores (macro-F1 0.852, AUROC 0.993, 0.21 % false positives); injected DoS and Fuzzing are detected and named on every bus; clean traffic raises no alarm; attention points at injected DoS frames; the upload tab finds the attacks in the sample logs; every demo tab runs |
+| `test_results.py` | every macro-F1 in the report's main table matches `results/all_results_summary.csv`; the bold marks are on the best model; every deep-learning result has its checkpoint |
 
 ## Experiments
 
