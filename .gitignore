@@ -2,3 +2,5 @@ data/
 __pycache__/
 .ipynb_checkpoints/
 *_pred.npz
+brakeguard_results.csv
+example_*.csv
