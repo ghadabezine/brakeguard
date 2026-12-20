@@ -477,12 +477,12 @@ E4 P-CAN & 2,927 & 0.927 & \best{0.940} & 0.732 & 0.917 & 89\,\% (21\,\%) \\
 \label{fig:loc}
 \end{figure}
 
-\paragraph{Interface and inference.} The trained model runs in a Gradio application (Notebook 04) on a CPU Colab runtime, from a single 26\,MB file with the checkpoint, the test drive, attack-free traffic and the training calibration. It has four tabs: \emph{Replay the test drive} runs the model over the recorded attacks of the unseen test drive; \emph{Inject an attack} inserts synthetic attack frames, shaped after the measured statistics of the AutoHack attacks, into real attack-free traffic, with the bus, type, start, duration and intensity chosen by the user; \emph{Mystery attack} injects a random attack, or none, and lets the user compare the model's verdict with the hidden answer; and \emph{Upload a CAN log} analyzes a CSV file in the AutoHack format and lists the attack episodes found per bus (Figure~\ref{fig:demo}).
+\paragraph{Interface and inference.} The trained model runs in a Gradio application (Notebook 04) on a CPU Colab runtime, from a single 26\,MB file with the checkpoint, the test drive, attack-free traffic and the training calibration. It has four tabs: \emph{Replay the test drive} runs the model over the recorded attacks of the unseen test drive; \emph{Inject an attack} inserts synthetic attack frames, shaped after the measured statistics of the AutoHack attacks, into real attack-free traffic, with the bus, type, start, duration and intensity chosen by the user; \emph{Mystery attack} injects a random attack, or none, and lets the user compare the model's verdict with the hidden answer; and \emph{Upload a CAN log} analyzes a CSV file in the AutoHack format and lists the attack episodes found per bus (Figure~\ref{fig:demo}). Every result opens with a colored verdict (red for an attack, with its type, time span and confidence; green for normal traffic), followed by a timeline that shades the reported attack and, when known, the true one, and a zoom into the most suspicious window with its five most-attended frames marked. Preset buttons load recorded attacks and sample logs in one click, so the demonstration needs no typing.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\linewidth]{demo_upload.png}
-\caption{The \emph{Upload a CAN log} tab on an unlabelled 30\,s log of the test drive: share of windows flagged per bus over time, and the report of the two attack episodes found.}
+\caption{The \emph{Upload a CAN log} tab on an unlabelled 30\,s log of the test drive: the verdict lists the two attack episodes found, and the timeline shows, per bus, the share of windows flagged over time with the reported attack shaded.}
 \label{fig:demo}
 \end{figure}
 
