@@ -1,6 +1,26 @@
 # BrakeGuard
 
-Deep-learning intrusion detection **and attack localization** for automotive CAN networks (CS495 Deep Learning, MedTech, Fall 2026).
+![Tests](https://github.com/ghadabezine/brakeguard/actions/workflows/tests.yml/badge.svg)
+
+**A small deep-learning model that detects attacks on a car's internal network and points to the malicious messages.**
+
+![The demo reports two attacks in an unlabelled CAN log](report/figures/demo_upload.png)
+*The demo scanning a log without labels from a drive the model never saw. It finds both attacks and names them correctly.*
+
+| | On a new, unseen drive |
+|---|---|
+| **Finding the malicious messages** | 0.92 AUROC (0.70 without the per-message training) |
+| **Detecting an attack** | 0.993 AUROC, 0.21 % false alarms |
+| **Naming the attack type** | 0.852 macro-F1; a Random Forest does better here (0.962) but cannot point to messages |
+| **Size and speed** | 120 K parameters, about 1 ms per window on a CPU |
+
+**Built with:** PyTorch, scikit-learn, pandas, Gradio, pytest. **Compared with** 7 other models in 5 experiments.
+
+**Try it:** [open the demo in Colab](https://colab.research.google.com/github/ghadabezine/brakeguard/blob/main/notebooks/04_demo.ipynb) (it asks for [this file](demo/brakeguard_demo_bundle.npz)), or read the [full report](report/main.pdf).
+
+*Project for CS495 Deep Learning, MedTech, Fall 2026.*
+
+## How it works
 
 BrakeGuard reads windows of 64 consecutive CAN frames and does two things at once:
 1. **Detect and classify** the window: Normal, DoS, Fuzzing, Spoofing, Replay or UDS Spoofing.
